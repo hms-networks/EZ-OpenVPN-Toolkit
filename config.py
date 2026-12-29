@@ -9,6 +9,7 @@
 
 import sys
 import os
+import shutil
 
 
 def get_base_dir():
@@ -24,23 +25,32 @@ def get_base_dir():
 
 BASE_DIR = get_base_dir()
 
+def _resolve_binary(name):
+    """Windows: use the bundled .exe. Linux/macOS: use the system binary from PATH."""
+    if os.name == "nt":
+        root = sys._MEIPASS if getattr(sys, "frozen", False) else BASE_DIR
+        return os.path.join(root, "needed_binaries", f"{name}.exe")
+    path = shutil.which(name)
+    if not path:
+        sys.exit(
+            f"Error: '{name}' was not found in PATH. Install it first "
+            f"(e.g. 'sudo apt install openssl openvpn' or 'sudo dnf install openssl openvpn')."
+        )
+    return path
+
+
 # Paths to external binaries
-if getattr(sys, "frozen", False):
-    # Adjust paths when running as a bundled executable
-    OPENSSL_PATH = os.path.join(sys._MEIPASS, "needed_binaries", "openssl.exe")
-    OPENVPN_PATH = os.path.join(sys._MEIPASS, "needed_binaries", "openvpn.exe")
-else:
-    OPENSSL_PATH = os.path.join(BASE_DIR, "needed_binaries", "openssl.exe")
-    OPENVPN_PATH = os.path.join(BASE_DIR, "needed_binaries", "openvpn.exe")
+OPENSSL_PATH = _resolve_binary("openssl")
+OPENVPN_PATH = _resolve_binary("openvpn")
 
 # Common certificate details (defaults)
 COMMON_DETAILS = {
     "C": "US",
-    "ST": "MO",
-    "L": "Mineral Point",
-    "O": "GregNet",
+    "ST": "State",
+    "L": "City",
+    "O": "MyOrganization",
     "OU": "IT",
-    "email_address": "gregory.allen.whitlock@gmail.com",
+    "email_address": "admin@example.com",
 }
 
 

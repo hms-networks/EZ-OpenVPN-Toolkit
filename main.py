@@ -46,8 +46,12 @@ def resource_path(relative_path: str) -> str:
 
 def load_server_config():
     if os.path.exists(CONFIG_FILE):
-        with open(CONFIG_FILE, "r", encoding="utf-8") as f:
-            return json.load(f)
+        try:
+            with open(CONFIG_FILE, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except (json.JSONDecodeError, OSError) as e:
+            logging.error(f"Could not read {CONFIG_FILE}: {e}")
+            print(f"Warning: {CONFIG_FILE} is unreadable ({e}); treating server as uninitialized.")
     return None
 
 
@@ -290,9 +294,14 @@ def prompt_for_clients():
         f"Enter the OpenVPN server address [{default_values['server_address']}]: "
     ).strip() or default_values["server_address"]
 
-    port = input(
-        f"Enter the OpenVPN server port [{default_values['port']}]: "
-    ).strip() or default_values["port"]
+    while True:
+        port = input(
+            f"Enter the OpenVPN server listening port (1-65535) [{default_values['port']}]: "
+        ).strip() or default_values["port"]
+        if port.isdigit() and 1 <= int(port) <= 65535:
+            port = str(int(port))
+            break
+        print("Invalid port. Enter a number between 1 and 65535.")
 
     while True:
         proto = input(
@@ -675,7 +684,9 @@ def package_client_ewon():
         with open(client_ovpn_path, "r", encoding="utf-8") as ovpn_file:
             lines = ovpn_file.readlines()
 
-        with open(client_ovpn_path, "w", encoding="utf-8") as ovpn_file:
+        # Write to a separate file so the original inline .ovpn stays usable elsewhere
+        ewon_ovpn_path = os.path.join(client_dir, f"{client_name}_ewon.ovpn")
+        with open(ewon_ovpn_path, "w", encoding="utf-8") as ovpn_file:
             inside_tls_auth = False
             for line in lines:
                 if line.strip() == "<tls-auth>":
@@ -688,7 +699,7 @@ def package_client_ewon():
                     ovpn_file.write(line)
             ovpn_file.write("tls-auth /usr/ta.key 1\n")
 
-        print(f"Updated OVPN file for {client_name} to use Ewon-compatible configuration.")
+        print(f"Created Ewon-compatible config: {ewon_ovpn_path}")
 
         ta_key_dest_path = os.path.join(client_dir, "ta.key")
         shutil.copy(ta_key_source_path, ta_key_dest_path)
@@ -696,7 +707,7 @@ def package_client_ewon():
 
         zip_filename = os.path.join(client_dir, f"ewon_flexy-cosy_deploy__{client_name}.zip")
         with zipfile.ZipFile(zip_filename, "w", zipfile.ZIP_DEFLATED) as zipf:
-            zipf.write(client_ovpn_path, arcname=f"{client_name}.ovpn")
+            zipf.write(ewon_ovpn_path, arcname=f"{client_name}.ovpn")
             zipf.write(ta_key_dest_path, arcname="ta.key")
 
         print(f"Packaged client files into '{zip_filename}'.")

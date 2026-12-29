@@ -10,6 +10,7 @@
 import os
 import logging
 import shutil
+from datetime import datetime
 from helpers import run_command, get_base_dir
 from config import OPENSSL_PATH
 from openvpn_config import regenerate_server_conf
@@ -68,8 +69,13 @@ def revoke_client(client_name, ca_dir, openssl_cnf_path, subnets_csv):
 
         # Remove client's directory
         if os.path.exists(client_folder):
-            shutil.rmtree(client_folder)
-            logging.info(f"Removed client directory {client_folder}")
+            archive_root = os.path.join(BASE_DIR, "clients_revoked")
+            os.makedirs(archive_root, exist_ok=True)
+            archive_dir = os.path.join(archive_root, client_name)
+            if os.path.exists(archive_dir):
+                archive_dir += "_" + datetime.now().strftime("%Y%m%d%H%M%S")
+            shutil.move(client_folder, archive_dir)
+            logging.info(f"Archived revoked client directory to {archive_dir}")
 
         # Remove client's CCD file if present
         ccd_file = os.path.join(BASE_DIR, "server", "ccd", client_name)

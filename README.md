@@ -85,10 +85,10 @@ This toolkit works with the following products:
      - **Country Code (2-letter code, e.g., `US` for United States, `IN` for India)**
          **Note:** The **Country Code must be exactly 2 letters**. If you enter a code longer or shorter than 2 letters, you will encounter an error during the setup process. Refer to the [ISO 3166-1 alpha-2 standard](https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes) for valid country codes.
      - **State or Province Name** (e.g., `MO`)
-     - **Locality Name** (e.g., `Mineral Point`)
-     - **Organization Name** (e.g., `GregNet`)
+     - **Locality Name** (e.g., `Springfield`)
+     - **Organization Name** (e.g., `ExampleCorp`)
      - **Organizational Unit Name** (e.g., `IT`)
-     - **Email Address** (e.g., `gregory.allen.whitlock@gmail.com`)
+     - **Email Address** (e.g., `admin@example.com`)
 3. **Review Entered Details:**
      **Confirm** that all details are correct before proceeding.
 4. **Generate Certificate Authority Files and OpenVPN Configuration:**
@@ -233,7 +233,7 @@ This toolkit works with the following products:
      - Access the web GUI of the Ewon device.
      - Navigate to Setup > System > Storage > Tabular Edition.
      - Edit `COM cfg`:
-         - Set `VPNCfgFile` to point to your OpenVPN file (e.g., `/usr/gregewoncosy.ovpn`).
+         - Set `VPNCfgFile` to point to your OpenVPN file (e.g., `/usr/myewon.ovpn`).
          - Change `VPNCnxType` value to `2` to start OpenVPN connections.
      - Save the configuration.
 

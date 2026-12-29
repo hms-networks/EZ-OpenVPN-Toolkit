@@ -29,6 +29,7 @@ venv/
 # Ignore OpenVPN generated outputs
 server/
 clients/
+clients_revoked/
 ccd/
 *.crt
 *.key

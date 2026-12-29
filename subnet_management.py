@@ -16,11 +16,12 @@ from helpers import get_base_dir
 BASE_DIR = get_base_dir()
 
 
-def validate_subnet(subnet_input, existing_subnets=[]):
+def validate_subnet(subnet_input, existing_subnets=None):
     """
     Validates the subnet input, checks for overlaps, and returns an ipaddress.IPv4Network object.
     Accepts both CIDR notation and dotted decimal netmask notation.
     """
+    existing_subnets = existing_subnets or []
     try:
         subnet_input = subnet_input.strip()
         # Check if the input is in 'address netmask' format
